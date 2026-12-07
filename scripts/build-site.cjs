@@ -46,7 +46,7 @@ const image = (
   return `<img class="${cls}" src="/assets/${p.image}-1280.webp" srcset="/assets/${p.image}-640.webp 640w, /assets/${p.image}-1280.webp ${Math.min(1280, max)}w${max > 1280 ? `, /assets/${p.image}-1920.webp 1920w` : ""}" sizes="${esc(sizes)}" width="${max}" height="${(max * 3) / 4}" alt="${esc(p.alt)}" ${eager ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"'} decoding="async">`;
 };
 const brand = () =>
-  `<a class="brand" href="/" aria-label="Fury Fence home"><img src="/assets/fury-fence-logo.webp" alt="" width="200" height="200"><span class="brand-type">FURY FENCE<small>EDMONTON · ALBERTA</small></span></a>`;
+  `<a class="brand" href="/" aria-label="Fury Fence home"><img src="/assets/fury-fence-logo.webp" srcset="/assets/fury-fence-logo.webp 320w, /assets/fury-fence-logo-640.webp 640w" sizes="(max-width: 720px) 121px, 157px" alt="" width="320" height="185"></a>`;
 const header = (slug) =>
   `<a class="skip" href="#main">Skip to content</a><div class="topbar"><div class="wrap"><span>EDMONTON & SURROUNDING COMMUNITIES</span><a href="tel:${biz.phoneHref}"><b>LET’S TALK FENCING &nbsp; </b>${biz.phone}</a></div></div><header class="site-header"><div class="wrap header-inner">${brand()}<button class="menu-toggle" aria-controls="main-nav" aria-expanded="false" type="button">Menu</button><nav class="nav" id="main-nav" aria-label="Main navigation">${[
     ["services", "Services"],
@@ -71,8 +71,8 @@ const cta = (
   `<section class="cta-band"><div class="wrap"><div><h2>${heading}</h2><p>${text}</p></div>${button("Request an estimate", "/quote", "light")}</div></section>`;
 const crumbs = (label, parent) =>
   `<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span>${parent ? `<a href="/${parent.slug}">${esc(parent.name)}</a><span aria-hidden="true">/</span>` : ""}<span aria-current="page">${esc(label)}</span></nav>`;
-const top = (label, h1, intro, eyebrow = "Fury Fence · Edmonton") =>
-  `<section class="page-top"><div class="wrap">${crumbs(label)}<span class="eyebrow">${eyebrow}</span><h1>${h1}</h1><p class="lead">${intro}</p></div></section>`;
+const top = (label, h1, intro, eyebrow = "Fury Fence · Edmonton", leadPage = false) =>
+  `<section class="page-top${leadPage ? " lead-page-top" : ""}"><div class="wrap${leadPage ? " lead-width" : ""}">${crumbs(label)}<span class="eyebrow">${eyebrow}</span><h1>${h1}</h1><p class="lead">${intro}</p></div></section>`;
 function page(
   slug,
   title,
@@ -128,7 +128,7 @@ function page(
         },
       ]
     : [];
-  const html = `<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${url}">${noindex || preview ? '<meta name="robots" content="noindex, follow">' : ""}<meta name="theme-color" content="#191e1c"><meta property="og:type" content="website"><meta property="og:locale" content="en_CA"><meta property="og:site_name" content="Fury Fence"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${biz.url}/assets/${photos[socialImage].image}-1280.webp"><meta property="og:image:alt" content="${esc(photos[socialImage].alt)}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script><script type="application/ld+json">${json({ "@context": "https://schema.org", "@graph": [organization, ...breadcrumb, ...schema] })}</script></head><body>${header(slug)}<main id="main">${body}</main>${footer()}</body></html>`;
+  const html = `<!doctype html><html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><link rel="canonical" href="${url}">${noindex || preview ? '<meta name="robots" content="noindex, follow">' : ""}<meta name="theme-color" content="#191919"><meta property="og:type" content="website"><meta property="og:locale" content="en_CA"><meta property="og:site_name" content="Fury Fence"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${biz.url}/assets/${photos[socialImage].image}-1280.webp"><meta property="og:image:alt" content="${esc(photos[socialImage].alt)}"><meta name="twitter:card" content="summary_large_image"><link rel="icon" type="image/png" href="/assets/favicon.png"><link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script><script type="application/ld+json">${json({ "@context": "https://schema.org", "@graph": [organization, ...breadcrumb, ...schema] })}</script></head><body>${header(slug)}<main id="main">${body}</main>${footer()}</body></html>`;
   const file = path.join(out, slug ? slug + ".html" : "index.html");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html);
@@ -264,7 +264,7 @@ function field(
 const formEnd = (label) =>
   `<button class="button" type="submit">${label}${arrow}</button><p class="privacy-note">Your details are used to respond to this inquiry. <a href="/privacy">Privacy & inquiries</a>.</p><div id="form-status" class="form-status" role="status" aria-live="polite" tabindex="-1"></div><noscript><p class="note">This form needs JavaScript to send. Call <a href="tel:${biz.phoneHref}">${biz.phone}</a> or email <a href="mailto:${biz.email}">${biz.email}</a>.</p></noscript>`;
 const asideContact = () =>
-  `<aside class="sidebar"><span class="eyebrow">Let’s talk fencing</span><h2>Prefer a conversation?</h2><div class="contact-options"><a href="tel:${biz.phoneHref}">${biz.phone}</a><a href="mailto:${biz.email}">${biz.email}</a></div><p>Edmonton & surrounding communities.</p><p>For a larger or distant project, include the location, scope and bid or installation dates.</p><p>Need to send drawings or photos? Email them with your name and project location. This form does not upload attachments.</p></aside>`;
+  `<aside class="lead-help" aria-label="Other ways to get in touch"><h2>Prefer a call or email?</h2><div class="contact-options"><a href="tel:${biz.phoneHref}">${biz.phone}</a><a href="mailto:${biz.email}">${biz.email}</a></div><p>Edmonton & surrounding communities.</p><p>For a larger or distant project, include the location, scope and bid or installation dates.</p><p>Need to send drawings or photos? Email them with your name and project location. This form does not upload attachments.</p></aside>`;
 page(
   "quote",
   "Request a Fence Estimate | Edmonton | Fury Fence",
@@ -272,10 +272,11 @@ page(
   top(
     "Request an estimate",
     "Tell us what you’re building.",
-    "A few details are enough to start. If you do not know the measurements, describe the project and we can discuss what is needed.",
+    "Tell us where the project is and what you need. Measurements can come later.",
     "Request an estimate",
+    true,
   ) +
-    `<section class="section"><div class="wrap form-layout"><form class="form-panel" data-lead-form="quote" action="/api/quote" method="post"><p class="form-intro">Fields marked * are required. Fence measurements and counts are optional.</p><fieldset><legend>01 / Your contact details</legend><div class="form-grid">${field("name", "Your name", { autocomplete: "name" })}${field("company", "Company <small>(if applicable)</small>", { autocomplete: "organization" })}${field("email", "Email", { type: "email", required: true, autocomplete: "email" })}${field("phone", "Phone", { type: "tel", required: true, autocomplete: "tel" })}</div></fieldset><fieldset><legend>02 / The project</legend><div class="form-grid">${field("address", "Project location", { full: true, placeholder: "Street address or community; exact address can follow" })}${field(
+    `<section class="section lead-section"><div class="wrap lead-width form-layout"><form class="form-panel" data-lead-form="quote" action="/api/quote" method="post"><p class="form-intro">Fields marked * are required. Fence measurements and counts are optional.</p><fieldset><legend>01 / Your contact details</legend><div class="form-grid">${field("name", "Your name", { autocomplete: "name" })}${field("company", "Company <small>(if applicable)</small>", { autocomplete: "organization" })}${field("email", "Email", { type: "email", required: true, autocomplete: "email" })}${field("phone", "Phone", { type: "tel", required: true, autocomplete: "tel" })}</div></fieldset><fieldset><legend>02 / The project</legend><div class="form-grid">${field("address", "Project location", { full: true, placeholder: "Street address or community; exact address can follow" })}${field(
       "projectType",
       "Property / project type",
       {
@@ -306,9 +307,11 @@ page(
   top(
     "Contact",
     "Let’s talk fencing.",
-    "Ask a question, describe a repair or start a conversation about your next project. For a detailed fence quote, use our estimate form.",
+    "Questions about a fence, gate or repair? Send us a message below.",
+    "Contact Fury Fence",
+    true,
   ) +
-    `<section class="section"><div class="wrap form-layout"><form class="form-panel" data-lead-form="contact" action="/api/contact" method="post"><p class="form-intro">All three fields are required.</p><fieldset><legend>Send a message</legend><div class="form-grid">${field("name", "Your name", { required: true, autocomplete: "name" })}${field("email", "Email", { type: "email", required: true, autocomplete: "email" })}${field("message", "How can we help?", { type: "textarea", required: true, full: true })}</div></fieldset>${formEnd("Send message")}<p class="privacy-note">Ready to describe a fence project? <a href="/quote">Request an estimate ↗</a></p></form>${asideContact()}</div></section>`,
+    `<section class="section lead-section"><div class="wrap lead-width form-layout"><form class="form-panel" data-lead-form="contact" action="/api/contact" method="post"><p class="form-intro">All three fields are required.</p><fieldset><legend>Send a message</legend><div class="form-grid">${field("name", "Your name", { required: true, autocomplete: "name" })}${field("email", "Email", { type: "email", required: true, autocomplete: "email" })}${field("message", "How can we help?", { type: "textarea", required: true, full: true })}</div></fieldset>${formEnd("Send message")}<p class="privacy-note">Ready to describe a fence project? <a href="/quote">Request an estimate ↗</a></p></form>${asideContact()}</div></section>`,
 );
 page(
   "privacy",

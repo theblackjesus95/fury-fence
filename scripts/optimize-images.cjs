@@ -16,14 +16,13 @@ const photos = require("../site/projects.json");
         .toFile(path.join(root, `assets/${photo.image}-${width}.webp`));
     }
   }
-  await sharp(path.join(root, "logo.png"))
-    .resize(200, 200)
-    .webp({ quality: 90 })
-    .toFile(path.join(root, "assets/fury-fence-logo.webp"));
-  await sharp(path.join(root, "logo.png"))
-    .resize(64, 64)
-    .png()
-    .toFile(path.join(root, "assets/favicon.png"));
+  // Copy the exact web-size assets from Chris's approved review.
+  // The untrimmed source image stays in the private project handoff.
+  for (const name of ["fury-fence-logo.webp", "fury-fence-logo-640.webp"]) {
+    fs.copyFileSync(path.join(root, "site/brand", name), path.join(root, "assets", name));
+  }
+  await sharp(path.join(root, "site/brand/favicon.svg")).resize(64, 64)
+    .png().toFile(path.join(root, "assets/favicon.png"));
   console.log(
     "Optimized existing project images and logo. Original files retained.",
   );
